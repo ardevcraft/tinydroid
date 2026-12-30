@@ -860,6 +860,9 @@ The graphics card isn't used this time, because Tinydroid stopped unexpectedly l
 {0} has stopped: {1}.
 {0} 已停止运行：{1}。
 
+{0} can't run here: it is protected by Google Play, and that protection does not work in Tinydroid.
+{0} 无法在此运行：它受 Google Play 保护，而该保护机制在 Tinydroid 中无法工作。
+
 # (such a why)
 it closed itself (code {0})
 应用自行退出（代码 {0}）
