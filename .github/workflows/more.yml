@@ -1,0 +1,23 @@
+# Tries a change on GitHub's computers. This branch is for trying and goes away again.
+name: more
+on: { push: { branches: [try-more] } }
+permissions: { contents: read }
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          sudo apt-get update -q > /dev/null; sudo apt-get install -yq wine64 wine gcc-mingw-w64-x86-64-posix > /dev/null 2>&1; wine --version; rustup target add x86_64-pc-windows-gnu
+          cat > tag.rs <<'X'
+          #[link(name = "kernel32")] extern "system" { fn GetSystemFirmwareTable(kind: u32, id: u32, b: *mut u8, n: u32) -> u32; }
+          fn main() {
+              println!("GITHUB_ACTIONS: {:?}", std::env::var_os("GITHUB_ACTIONS"));
+              let mut b = vec![0u8; 1 << 16]; let n = unsafe { GetSystemFirmwareTable(0x5253_4d42, 0, b.as_mut_ptr(), b.len() as u32) } as usize;
+              let mut s = vec![]; for w in b[..n.min(65536)].split(|c| !(32..127).contains(c)) { if w.len() > 3 { s.push(String::from_utf8_lossy(w).into_owned()); } }
+              println!("RSMB: {n} bytes, {s:?}");
+              for p in ["\\\\?\\unix\\sys\\class\\dmi\\id\\chassis_asset_tag", "Z:\\sys\\class\\dmi\\id\\chassis_asset_tag"] { println!("{p}: {:?}", std::fs::read_to_string(p)); }
+          }
+          X
+          rustc --edition 2021 -O --target x86_64-pc-windows-gnu -C linker=x86_64-w64-mingw32-gcc-posix -o tag.exe tag.rs; cat /sys/class/dmi/id/chassis_asset_tag
+          export WINEDEBUG=-all WINEARCH=win64 WINEPREFIX=$HOME/wine WINEDLLOVERRIDES=mscoree=,mshtml=; time wineboot -i > /dev/null 2>&1 || true; wine tag.exe
