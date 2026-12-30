@@ -31,6 +31,8 @@ jobs:
       # the key for the statistics (docs/privacy.md); a fork has none, and its packages neither say nor send anything
       - run: bash tools/release.sh out
         env: { TINYDROID_STATS: "${{ secrets.TINYDROID_STATS }}" }
+      - name: what people get does not start here, because this computer is a virtual one
+        run: mkdir try; tar -C try -xf out/tinydroid-$TAG-linux-x86_64.tar.xz; r=0; timeout 60 try/*/tinydroid --serve 0 || r=$?; [ $r = 3 ]
       - name: a draft that nobody sees yet
         run: |
           notes=docs/releases/$TAG.md; [ -f "$notes" ] || { notes=$RUNNER_TEMP/notes; echo "Tinydroid ${TAG#v}" > "$notes"; }

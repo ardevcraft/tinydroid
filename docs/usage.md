@@ -22,7 +22,7 @@ Most settings are in the app Settings on the home screen of the device. They are
 
 ## Windows
 
-You need 64-bit Windows 10 (1803) or newer.
+You need 64-bit Windows 10 (1803) or newer on a real computer. Tinydroid [does not start in a virtual machine](#one-device-per-computer).
 
 Unpack the whole ZIP into a folder and start `tinydroid-v<version>.exe`. The program is not signed, so Windows may show "Windows protected your PC" the first time: choose "More info", then "Run anyway".
 
@@ -38,7 +38,7 @@ Everything lies in the folder of the program. `image` is Android, `storage` has 
 
 ## Linux
 
-You need x86-64 and glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36). A program that you have built yourself also needs a glibc that is not older than on the computer where it was built.
+You need x86-64 and glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36), on a real computer: no virtual machine, no WSL and no container. A program that you have built yourself also needs a glibc that is not older than on the computer where it was built.
 
 Versions after 0.11.5 have a window: run `./tinydroid`, and it opens with the home screen. Drop an APK on it to install and open it. The buttons below the picture are Back, Home, Open a file, Rotate and Full screen. Apps may use the network, unless you say `--offline`.
 
@@ -198,7 +198,7 @@ A computer runs one Tinydroid at a time, whichever user starts it, from whicheve
 - On Windows a second start brings the open window to the front and hands it the APK or address that you wanted to open. If another version is open, it asks whether to close that one.
 - On Linux a second start prints that Tinydroid is already running on this computer, and ends with code 3.
 - In a browser a second tab waits until the first one is closed.
-- In a container Tinydroid starts only if it can tell that it is the only one on the computer. With Docker, `-v /dev/full:/dev/full` makes that possible: a file that all containers share says whether another one runs.
+- In a virtual machine, an emulator or a container Tinydroid does not start. Docker, WSL and Wine are among them. No program can see from in there what else runs on the computer. Tinydroid says so, with the reason in brackets, and ends with code 3. If that happens on a real computer, please [open an issue](https://github.com/zhinea/tinydroid/issues) with that line.
 
 This is part of the source code. There is no option, variable or file for it, because Tinydroid is meant for trying and developing apps, not for running many phones at once.
 
