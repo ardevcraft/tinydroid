@@ -1,5 +1,5 @@
 #!/bin/bash
-# winsuite.sh [more arguments for tinydroid]: tests/suite with the Windows program under Wine (apt-get install wine64 wine; tools/dev/winimage.sh; docs/building.md).
+# winsuite.sh [more arguments for tinydroid]: tests/suite with the Windows program under Wine, on a computer of GitHub (apt-get install wine64 wine; tools/dev/winimage.sh; docs/testing.md).
 # TINYDROID_STRICT=1: files as they are with a virus scanner around: busy at first, what is mapped can be neither deleted nor cut off, folders with open files keep
 # their names. (Without Segoe UI Emoji, which Wine has not, "where text may be cut" fails.) TINYDROID_SLOW=3: to open a file for the first time takes so many ms. ONLY=<word,word>: tests with these in their names. It takes ten times as long as on Linux.
 cd "$(dirname "$0")/.."; . tools/dev/env.sh

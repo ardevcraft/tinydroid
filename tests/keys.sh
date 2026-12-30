@@ -171,7 +171,7 @@ for n in ('serve', 'web'):
 sys.exit(any(got.get(n) != WANT for n in ('serve', 'web')))
 END
 
-# ---- the window of the Windows program under Wine (EXE; docs/building.md), with its image (tools/dev/winimage.sh) and real keys: what went down comes up, whatever the key stands for by then ----
+# ---- the window of the Windows program under Wine, on GitHub's computers (EXE; docs/building.md), with its image (tools/dev/winimage.sh) and real keys: what went down comes up, whatever the key stands for by then ----
 . tools/dev/env.sh; EXE=$(realpath -m "$EXE"); W=$T/w; G=$W/tinydroid.log
 x() { xdotool "$@"; sleep .3; }
 # so far from the left and from the lower edge of the window
@@ -192,7 +192,7 @@ window() {
   at 274 88; x key --delay 0 ctrl+shift+F9; sleep .7; x key ctrl+shift+F9; sleep .7; at 274 408
   xdotool key alt+F4; wait $M 2> /dev/null; kill $X; wait $X 2> /dev/null; tail -n +$((n + 1)) $G | tr -d '\r' > $T/log
 }
-if [ -f "$EXE" ] && [ -d "$WSYS/system" ] && type "$WINE" Xvfb xdotool > /dev/null 2>&1; then window
+if [ "$GITHUB_ACTIONS" ] && [ -f "$EXE" ] && [ -d "$WSYS/system" ] && type "$WINE" Xvfb xdotool > /dev/null 2>&1; then window
   ok "in the window of the Windows program, what went down comes up" "[ \"\$(came)\" = 'down 0: 0@270,288|pointer_down 1: 0@270,288 1@162,672|pointer_up 0: 0@270,288 1@162,672|up 1: 1@162,672|down 0: 0@162,672|pointer_down 1: 0@162,672 1@378,672|pointer_up 0: 0@162,672 1@378,672|up 1: 1@378,672|down 0: 0@135,480|up 0: 0@135,480|down 0: 0@270,920|up 0: 0@270,920|down 0: 0@270,600|up 0: 0@270,600' ]"
-else echo "no Windows program, no image for it, no Wine, Xvfb or xdotool here: its window is not tried"; fi
+else echo "not a computer of GitHub, or no Windows program, no image for it, no Wine, Xvfb or xdotool here: its window is not tried"; fi
 rm -rf $T; echo "$N ok, $F failed"; [ $F = 0 ]

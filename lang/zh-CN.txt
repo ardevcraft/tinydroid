@@ -1011,6 +1011,9 @@ Tinydroid 已在此电脑上运行，可能未显示窗口、由其他用户启�
 Tinydroid can't make sure that it is the only one on this computer: {0}
 Tinydroid 无法确认此电脑上是否还有其他 Tinydroid 在运行：{0}
 
+Tinydroid doesn't run in a virtual machine, an emulator or a container. Start it on the computer itself. ({0})
+Tinydroid 不能在虚拟机、模拟器或容器中运行。请直接在电脑上启动它。({0})
+
 Close that one first, then check again.
 请先关闭已运行的 Tinydroid，然后重新检查。
 
