@@ -39,8 +39,9 @@ jobs:
           restore-keys: linux-${{ hashFiles('Cargo.lock') }}-
       - run: bash tools/dev/java.sh
       - run: cargo build --profile quick -p tinydroid
+      # (Ubuntu keeps programs from making namespaces for users, and one.sh tries some)
       - if: startsWith(matrix.groups, 'lang')
-        run: cargo test --profile quick -p tinydroid-core --lib
+        run: cargo test --profile quick -p tinydroid-core --lib && cargo test --profile quick -p tinydroid && sudo sysctl -q kernel.apparmor_restrict_unprivileged_userns=0
       - run: bash tests/all.sh ${{ matrix.groups }}
       - if: failure()
         run: grep -a FAILED target/tests/*.log; tail -n 40 target/tests/*.log
