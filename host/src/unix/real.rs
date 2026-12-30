@@ -22,11 +22,12 @@ pub fn guest() -> Option<String> {
     crate::real::played(|l| { let r = std::arch::x86_64::__cpuid(l); [r.eax, r.ebx, r.ecx, r.edx] }, false).or_else(|| none().then(|| "no parts".into()))
 }
 /// An ARM processor tells a program neither whether somebody plays it nor about a thermometer. But over these buses only virtual machines talk to the computer. (7 is a small processor beside the big one: with
-/// that real computers talk in the same way)
+/// that real computers talk in the same way.) And parts by Amazon and Google are only in the computers that these rent out
 #[cfg(target_arch = "aarch64")]
 pub fn guest() -> Option<String> {
     let there = |bus: &str| std::fs::read_dir(format!("/sys/bus/{bus}/devices")).into_iter().flatten().flatten().any(|d| std::fs::read_to_string(d.path().join("device")).map_or(true, |t| t.trim() != "0x0007"));
-    ["virtio", "vmbus", "xen"].into_iter().find(|b| there(b)).map(|b| format!("virtual parts, {b}"))
+    let rented = || parts().iter().find(|p| [0x1d0f, 0x1ae0].contains(&p[0])).map(|p| format!("virtual part, {:04x}:{:04x}", p[0], p[1]));
+    ["virtio", "vmbus", "xen"].into_iter().find(|b| there(b)).map(|b| format!("virtual parts, {b}")).or_else(rented)
 }
 /// The parts on the bus
 pub fn parts() -> Vec<[u16; 4]> {
