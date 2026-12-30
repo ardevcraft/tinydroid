@@ -68,6 +68,7 @@ Apps, their data and the log are in `~/Library/Application Support/Tinydroid/sto
 
     open target/Tinydroid.app --args --offline      # apps have no network
     open target/Tinydroid.app --args --no-adb       # adb cannot connect
+    open target/Tinydroid.app --args --budget 50    # pack memory above 50 MB, not above 512
 
 The page in a browser works as on Linux, with `--serve 8080`.
 
@@ -139,7 +140,7 @@ The port is open to this computer only, and it does not ask for a key. The shell
 | `--size WxH`, `--dpi N` | another screen, for example `--size 1080x1920 --dpi 480` |
 | `--locale id-ID` | another language and country than that of the computer |
 | `--565` | 16-bit colours, which takes less memory |
-| `--budget MB` | above this, pages of files are released and unused memory is packed (50) |
+| `--budget MB` | above this, pages of files are released and unused memory is packed (50, and 512 in the Mac app) |
 | `--no-pack` | do not pack memory |
 | `--no-jit` | interpret native code instead of translating it |
 | `--safe-writes` | write caches to the disk as well, and wait for the disk when an app asks for it |

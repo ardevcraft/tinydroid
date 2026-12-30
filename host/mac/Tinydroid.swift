@@ -204,7 +204,8 @@ final class Device {
         guard l >= 0 else { throw CocoaError(.fileWriteNoPermission) }
         let out = FileHandle(fileDescriptor: l, closeOnDealloc: true)
         process.executableURL = program
-        process.arguments = ["--sys", image.path, "--data", storage.path, "--serve", "0", "--net"] + (more.contains("--adb") || more.contains("--no-adb") ? [] : adbPort().map { ["--adb", String($0)] } ?? []) + more
+        // a Mac has at least 8 GB: games and debug builds need not have their memory packed all the time. (An option that comes later counts.)
+        process.arguments = ["--sys", image.path, "--data", storage.path, "--serve", "0", "--net", "--budget", "512"] + (more.contains("--adb") || more.contains("--no-adb") ? [] : adbPort().map { ["--adb", String($0)] } ?? []) + more
         process.standardInput = FileHandle.nullDevice; process.standardOutput = out; process.standardError = out
         var e = ProcessInfo.processInfo.environment
         e["TINYDROID_FRAME"] = frame.path
