@@ -424,4 +424,5 @@ The program for Macs has the same core and both translators. These things are di
 - **The lowest 4 GB of addresses belong to nobody.** Programs that are linked for a fixed address there, such as some that Go makes, do not start.
 - **The claim of the device** is a lock on `/dev/null` (`one.rs`), because there is no `/dev/full`.
 - **Files.** The usual file system of macOS takes `a` and `A` for the same name. An app that has both in one folder finds one of them.
+- **The window** is a program of its own in Swift (`host/mac/Tinydroid.swift`), which starts the device and talks to it through the web socket of `--serve`, on a port that is free. The pixels go through 16 MiB of memory that both have (`frame.rs`). The device ends when the window has gone, however that came about.
 - The optional ANGLE libraries provide OpenGL ES through Metal. Otherwise the core draws everything. The browser receives no addresses from the app.
