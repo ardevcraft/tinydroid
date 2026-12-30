@@ -59,7 +59,7 @@ In 25 modules of the CTS that need no hardware, 9,081 of about 9,735 tests passe
 
 ## What will not come
 
-Google's services or something in their place, several devices on one computer, automation of released apps, root, and disguises. [usage.md](usage.md#what-tinydroid-does-not-do-and-why) says why.
+Google's services or something in their place, several devices on one computer, devices in virtual machines or containers, automation of released apps, root, and disguises. [usage.md](usage.md#what-tinydroid-does-not-do-and-why) says why.
 
 ## Reading
 

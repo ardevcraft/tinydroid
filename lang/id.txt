@@ -1011,6 +1011,9 @@ Tinydroid sudah berjalan di komputer ini, tanpa jendela, pada pengguna lain atau
 Tinydroid can't make sure that it is the only one on this computer: {0}
 Tinydroid tidak bisa memastikan bahwa ia satu-satunya di komputer ini: {0}
 
+Tinydroid doesn't run in a virtual machine, an emulator or a container. Start it on the computer itself. ({0})
+Tinydroid tidak berjalan di mesin virtual, emulator, atau kontainer. Jalankan langsung di komputernya. ({0})
+
 Close that one first, then check again.
 Tutup yang itu dulu, lalu periksa lagi.
 

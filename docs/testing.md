@@ -25,7 +25,7 @@ A program in `target/quick` and an image in `image/`, as [building.md](building.
 
 Tests with web pages also need Chromium or Chrome. The fonts are for the tests of Korean letters and of emoji: letters that the image lacks come from the computer, and other fonts put them together differently.
 
-A computer has one device ([usage.md](usage.md#one-device-per-computer)), and that holds for tests too. They run one after the other. In a development build, a device that a script starts waits until no other one runs, so two scripts at the same time take turns instead of failing. In a container they need the `/dev/full` of the computer (`docker run -v /dev/full:/dev/full`).
+A computer has one device ([usage.md](usage.md#one-device-per-computer)), and that holds for tests too. They run one after the other. In a development build, a device that a script starts waits until no other one runs, so two scripts at the same time take turns instead of failing. And it has to be a real computer: in a virtual machine, in WSL and in a container no device starts. Whoever has none lets GitHub run the tests, with a draft pull request.
 
 The [rule about automation](usage.md#what-tinydroid-does-not-do-and-why) holds for tests as well. The apps in `tests/` are debuggable, so scripts can use them. A released app can be opened by a script, watched and measured, but not touched.
 
@@ -34,7 +34,7 @@ The [rule about automation](usage.md#what-tinydroid-does-not-do-and-why) holds f
 | Script | What it checks |
 |---|---|
 | `P=quick tests/suite.sh` | the runtime from the inside, by an app that calls it (`tests/suite`), then web pages, and an image that knows only English and Indonesian; `WEB=0` leaves those two out |
-| `P=quick tests/one.sh` | one device per computer: a second start, changes of the app while others try, a killed device, starts from other namespaces and from Docker, two tabs of a browser, and the Windows program under Wine if it is there |
+| `P=quick tests/one.sh` | one device per computer: a second start, changes of the app while others try, a killed device, starts from other namespaces, two tabs of a browser, and the Windows program under Wine if it is there; none starts in Docker or in a virtual machine |
 | `tests/adb.sh target/quick/tinydroid image` | the real `adb` against the device |
 | `P=quick tests/split.sh` | apps that consist of several APKs, in all kinds of archives |
 | `tests/link.sh target/quick/tinydroid image` | an app that signs in through the browser of the computer |

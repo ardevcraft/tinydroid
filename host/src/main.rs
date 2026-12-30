@@ -21,6 +21,7 @@ mod fonts;
 mod link;
 mod net;
 mod one;
+mod real;
 #[cfg(all(unix, not(target_vendor = "apple")))]
 #[path = "unix/mod.rs"]
 mod os;
@@ -350,7 +351,11 @@ fn main() {
         std::process::exit(2);
     }
     if o.sys.is_empty() { o.sys = at("image"); }
-    one::claim(&mut o, !raw.is_empty() || a.iter().any(|x| x == "--script"));
+    let turn = !raw.is_empty() || a.iter().any(|x| x == "--script");
+    #[cfg(windows)]
+    one::claim(&mut o, turn, check.is_some());
+    #[cfg(unix)]
+    one::claim(&mut o, turn, false);
     let mended = if o.dex.is_empty() && !o.program { own::mend(&o.sys) } else { None };
     if let Some((_, Err(e))) = &mended {
         // in English where it goes to a terminal or a log

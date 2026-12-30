@@ -35,3 +35,9 @@ jobs:
           # (0.11.0 still calls its report pemeriksaan.txt)
           Get-Content tinydroid-windows\storage\check.txt, tinydroid-windows\storage\pemeriksaan.txt -Encoding UTF8 -ErrorAction SilentlyContinue
           exit $p.ExitCode
+      - name: beside the check nothing starts here, because this Windows is a virtual machine
+        run: |
+          if ([version]$env:TAG.TrimStart('v') -le [version]'0.11.5') { 'This version does not know that yet.'; exit 0 }
+          $p = Start-Process -PassThru -FilePath "tinydroid-windows\tinydroid-$env:TAG.exe" -ArgumentList '--serve', '0'; $null = $p.Handle
+          if (!$p.WaitForExit(60000)) { $p.Kill(); 'It runs.'; exit 1 }
+          exit [int]($p.ExitCode -ne 3)

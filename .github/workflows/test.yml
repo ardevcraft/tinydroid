@@ -74,12 +74,14 @@ jobs:
           restore-keys: linux-${{ runner.arch }}-${{ matrix.id }}-${{ hashFiles('Cargo.lock') }}-
       - run: bash tools/dev/java.sh
       - run: cargo build --profile quick -p tinydroid
+      # (Ubuntu keeps programs from making namespaces for users, and one.sh tries some)
       - if: startsWith(matrix.groups, 'lang')
         # (on ARM64 they fall here when those of the ARM64 translator run in the same process, and nobody knows why: docs/roadmap.md. So these run alone, as the group `jit`.
         # If the others fall as well, what was in memory then says where)
         run: |
           sudo sysctl -w kernel.core_pattern=/tmp/core.%p; ulimit -c unlimited
           cargo test --profile quick -p tinydroid-core -p tinydroid -- ${{ matrix.arm && '--skip a64::jit' || '' }}
+          sudo sysctl -q kernel.apparmor_restrict_unprivileged_userns=0
       - run: bash tests/all.sh ${{ matrix.groups }}
       - if: failure()
         run: grep -a FAILED target/tests/*.log; tail -n 40 target/tests/*.log
@@ -124,6 +126,8 @@ jobs:
       # (the tests with an image need tools that are only for Linux to make their apps)
       - run: cargo build --locked --profile quick -p tinydroid
       - run: cargo test --locked --profile quick -p tinydroid-core -p tinydroid
+      - name: no device starts here, because this Mac is a virtual one
+        run: r=0; target/quick/tinydroid --serve 0 || r=$?; [ $r = 3 ]
       - if: matrix.on == 'macos-15-intel'
         run: xcrun swiftc -O tools/IntelWindow.swift -o target/TinyDroidWindow && target/TinyDroidWindow --test
       - if: github.event_name == 'push' && !cancelled()
