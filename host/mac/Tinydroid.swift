@@ -173,11 +173,24 @@ final class Screen: NSView, NSTextInputClient {
     override func performDragOperation(_ i: NSDraggingInfo) -> Bool { let l = files(i); dropped(l); return !l.isEmpty }
 }
 
+/// A port where adb looks for emulators by itself. An emulator that runs has the first one, and the next is as good.
+func adbPort() -> Int? {
+    stride(from: 5555, through: 5585, by: 2).first { p in
+        let s = Darwin.socket(AF_INET, SOCK_STREAM, 0)
+        defer { close(s) }
+        // (as the device does it, or a port that somebody has just left would count as taken)
+        var on: Int32 = 1, a = sockaddr_in()
+        setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &on, 4)
+        a.sin_family = sa_family_t(AF_INET); a.sin_port = in_port_t(p).bigEndian; a.sin_addr.s_addr = inet_addr("127.0.0.1")
+        return withUnsafePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } } == 0
+    }
+}
+
 /// The process that is the device
 final class Device {
     let process = Process(), log: URL, frame: URL
     var shared: UnsafeRawPointer?
-    /// `more`: options from the command line, as in `open Tinydroid.app --args --adb`
+    /// `more`: options from the command line, as in `open Tinydroid.app --args --offline`
     init(_ program: URL, image: URL, storage: URL, more: [String]) throws {
         try FileManager.default.createDirectory(at: storage, withIntermediateDirectories: true)
         log = storage.appendingPathComponent("tinydroid.log")
@@ -191,7 +204,7 @@ final class Device {
         guard l >= 0 else { throw CocoaError(.fileWriteNoPermission) }
         let out = FileHandle(fileDescriptor: l, closeOnDealloc: true)
         process.executableURL = program
-        process.arguments = ["--sys", image.path, "--data", storage.path, "--serve", "0", "--net"] + more
+        process.arguments = ["--sys", image.path, "--data", storage.path, "--serve", "0", "--net"] + (more.contains("--adb") || more.contains("--no-adb") ? [] : adbPort().map { ["--adb", String($0)] } ?? []) + more
         process.standardInput = FileHandle.nullDevice; process.standardOutput = out; process.standardError = out
         var e = ProcessInfo.processInfo.environment
         e["TINYDROID_FRAME"] = frame.path
