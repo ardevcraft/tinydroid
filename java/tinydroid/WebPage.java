@@ -296,6 +296,8 @@ public abstract class WebPage implements WebViewProvider, WebViewProvider.ViewDe
     void heard(String k, JSONObject a) throws JSONException {
         switch (k) {
             case "Tinydroid.ready": setup(); break;
+            // what was painted while the other window was there may be lost, and only a new start brings it
+            case "Tinydroid.resize": size(); cast(); break;
             case "Page.screencastFrame": picture(a); break;
             case "Fetch.requestPaused": paused(a); break;
             case "Page.frameStartedLoading": if (a.optString("frameId").equals(frame) && progress == 100) progress(10); break;
