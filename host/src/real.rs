@@ -1,12 +1,13 @@
 //! A device needs a computer (one.rs), and a real one. Two systems on one computer know nothing of each other: what runs in a virtual machine cannot see whether there is a device outside, or in the machine beside it, so
 //! each of them would get a claim of its own. A container hides from its programs what else runs. So a device starts in none of them, and not where a program plays the processor either.
-//! This does not go by names. Whoever makes a virtual machine can give it those of any computer, and it says that it is one only if he lets it. But it has no body: every processor that can run this program has a
+//! This does not go by names. Whoever makes a virtual machine can give it those of any computer, and decides whether it says that it is one. But it has no body: every processor that can run this program has a
 //! thermometer and says so, and where there is nothing to measure there is none. And the parts on the bus of a computer were made by somebody who sells parts.
 use crate::os::real as its;
 
-/// Why there is no computer for a device here; None: there is one. In a few words of English: if this should ever be wrong about a real computer, somebody has to find out why. `check`: it is only the self-check, which
-/// starts its devices itself and ends them again
-pub fn not(check: bool) -> Option<String> { its::apart().or_else(|| guest().filter(|_| !check && !its::tests())) }
+/// Why there is no computer for a device here; None: there is one. In a few words of English: if this should ever be wrong about a real computer, somebody has to find out why
+pub fn not() -> Option<String> { its::apart().or_else(|| guest().filter(|_| !tests())) }
+/// The tests of this project run on computers of GitHub, and those are virtual ones of Microsoft and Amazon, with this on their case. What is built for the tests starts there and on no other such machine; what people get, nowhere
+fn tests() -> bool { cfg!(feature = "github") && std::env::var_os("GITHUB_ACTIONS").is_some() && its::case(&["7783-7084-3265-9085-8269-3286-77", "Amazon EC2"]) }
 /// Is this a virtual machine?
 pub fn guest() -> Option<String> { its::guest().or_else(|| parts(&its::parts())) }
 

@@ -2,7 +2,7 @@
 //! or mount he sees; a name for a socket is another one in each network. Nothing is ever written there, nobody else has a use for a lock on it, and the kernel lets go of it when the process
 //! ends, however it ends. One of the locks (fcntl) belongs to the process. Who has it can pass on the open file, but not the lock, and a process that replaces itself with the next app (`again`)
 //! keeps it. But it goes when the process closes the same node anywhere else, which an app may bring about by way of a shared folder. The other one (flock) belongs to the open file and lasts
-//! until `look` has got the first one back. Somebody may have put a node of his own there: then nobody can say whether another device runs, and none starts.
+//! until `look` has got the first one back. Somebody may have put another node there: then nobody can say whether another device runs, and none starts.
 use super::sock;
 use crate::one::Claim;
 use std::os::fd::AsRawFd;

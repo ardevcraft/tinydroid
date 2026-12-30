@@ -2,7 +2,10 @@
 use super::api::*;
 
 #[link(name = "kernel32")]
-extern "system" { fn FreeLibrary(m: H) -> i32; }
+extern "system" {
+    fn FreeLibrary(m: H) -> i32;
+    fn GetSystemFirmwareTable(kind: u32, id: u32, b: *mut u8, n: u32) -> u32;
+}
 
 /// Is this program kept apart from the rest of the computer?
 pub fn apart() -> Option<String> {
@@ -11,8 +14,12 @@ pub fn apart() -> Option<String> {
     // Windows has this number in a container, and nowhere else
     super::check::registry("SYSTEM\\CurrentControlSet\\Control", "ContainerType").filter(|t| t != "0").map(|t| format!("container, {t}"))
 }
-/// Is this a device of the self-check? That runs in a virtual machine, too: a release is tried on the Windows of GitHub before anybody gets it (.github/workflows/windows.yml)
-pub fn tests() -> bool { super::one::child() }
+/// Does one of these stand on the case of the computer? (Somewhere in the table that its maker has written, RSMB)
+pub fn case(names: &[&str]) -> bool {
+    let mut b = vec![0u8; 1 << 16];
+    let n = (unsafe { GetSystemFirmwareTable(0x5253_4d42, 0, b.as_mut_ptr(), b.len() as u32) } as usize).min(b.len());
+    names.iter().any(|x| b[..n].windows(x.len()).any(|w| w == x.as_bytes()))
+}
 /// What does the processor say?
 pub fn guest() -> Option<String> {
     if !super::kind().3 { return crate::real::played(|l| { let r = std::arch::x86_64::__cpuid(l); [r.eax, r.ebx, r.ecx, r.edx] }, true); }

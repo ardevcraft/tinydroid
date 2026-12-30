@@ -13,8 +13,8 @@ pub fn apart() -> Option<String> {
     // those that share them with the computer leave a note
     ["/.dockerenv", "/run/.containerenv", "/run/systemd/container"].iter().find(|f| Path::new(f).exists()).map(|f| format!("container, {f}"))
 }
-/// The tests of this project run on computers of GitHub, and those are virtual. A development build starts there and on no other such machine: Azure, where they are, gives all of its machines this number.
-pub fn tests() -> bool { cfg!(feature = "trace") && std::env::var_os("GITHUB_ACTIONS").is_some() && std::fs::read_to_string("/sys/class/dmi/id/chassis_asset_tag").is_ok_and(|t| t.trim() == "7783-7084-3265-9085-8269-3286-77") }
+/// Does one of these stand on the case of the computer?
+pub fn case(names: &[&str]) -> bool { std::fs::read_to_string("/sys/class/dmi/id/chassis_asset_tag").is_ok_and(|t| names.contains(&t.trim())) }
 /// What does the processor say? And every PC has parts: where there are none, the kernel is a program like others. (But a computer may keep it to itself what it has)
 #[cfg(target_arch = "x86_64")]
 pub fn guest() -> Option<String> {

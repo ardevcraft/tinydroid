@@ -16,12 +16,11 @@ pub const TAKEN: i32 = 3;
 /// Try to get it, for so long
 fn within(most: Duration) -> Claim { let t = Instant::now(); loop { match os::one::claim() { Claim::Taken if t.elapsed() < most => std::thread::sleep(Duration::from_millis(20)), c => return c } } }
 /// Before anything is read or written: this process is the device from now on, or it ends here. `turn`: a script has started it, and it waits until the others are done.
-/// `check`: it is the self-check of the Windows version
-pub fn claim(o: &mut Opt, turn: bool, check: bool) {
+pub fn claim(o: &mut Opt, turn: bool) {
     // a program of an app needs none: it is a part of the device that has started it, and of nobody else's
     if o.program { if !os::one::child() { eprintln!("--program: no app has started this"); std::process::exit(TAKEN); } return; }
     // where this system is not the only one on the computer, no claim says anything about the others
-    if let Some(e) = real::not(check) {
+    if let Some(e) = real::not() {
         let why = |tr: fn(&'static str) -> &'static str| lang::fill(tr("Tinydroid doesn't run in a virtual machine, an emulator or a container. Start it on the computer itself. ({0})"), &[&e]);
         eprintln!("{}", why(|x| x));
         #[cfg(windows)]
@@ -39,6 +38,8 @@ pub fn claim(o: &mut Opt, turn: bool, check: bool) {
             match link::pass(&d, u) { Some(false) => c = within(Duration::from_millis(100)), Some(true) => std::process::exit(0), None => { eprintln!("nobody waits for this address"); std::process::exit(0) } }
         }
     }
+    #[cfg(windows)]
+    let check = std::env::args().any(|a| a == "--check");
     #[cfg(windows)]
     if o.window && !check && !matches!(c, Claim::Unknown(_)) {
         let files: Vec<String> = Some(&o.apk).filter(|a| !a.is_empty()).into_iter().chain(&o.apps).map(|a| std::path::absolute(a).map_or(a.clone(), |p| p.to_string_lossy().into_owned())).collect();

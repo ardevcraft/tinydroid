@@ -2,8 +2,8 @@
 
 /// (macOS itself has no containers: whatever starts some on a Mac runs them in a virtual machine with Linux)
 pub fn apart() -> Option<String> { None }
-/// (no test starts a device on the Macs of GitHub, which are virtual)
-pub fn tests() -> bool { false }
+/// (no test starts a device on the Macs of GitHub, which are virtual, so nothing has to be let through there)
+pub fn case(_: &[&str]) -> bool { false }
 /// An Intel processor says it, and more than macOS, which some people have changed so that an old Mac still gets updates. But not where macOS plays that processor, as it does for programs that are made for
 /// Intel on every Mac with Apple silicon: there macOS itself says whether it runs in a virtual machine
 pub fn guest() -> Option<String> {
