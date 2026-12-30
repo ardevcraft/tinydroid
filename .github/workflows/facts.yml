@@ -1,0 +1,14 @@
+name: try-facts
+on: { push: { branches: [try-facts] } }
+permissions: { contents: read }
+jobs:
+  linux:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04, ubuntu-24.04-arm], n: [1, 2, 3, 4, 5, 6] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set +e; cd /sys/class/dmi/id; for f in sys_vendor board_vendor bios_vendor product_name chassis_vendor chassis_asset_tag board_asset_tag; do echo "-- $f: $(cat $f 2>/dev/null)"; done
+          echo "-- parts: $(for d in /sys/bus/pci/devices/*; do echo "$(cat $d/vendor):$(cat $d/device)"; done | sort | uniq -c | tr '\n' ' ')"
+          for b in virtio vmbus xen; do echo "-- $b: $(ls /sys/bus/$b/devices 2>/dev/null | wc -l)"; done; echo "-- hypervisor: $(cat /sys/hypervisor/type 2>/dev/null)"
+          echo "-- $(lscpu | grep -i 'hypervisor\|model name\|virtualization' | tr -s ' ' | tr '\n' ';')"; env | grep -o '^RUNNER_[A-Z_]*=[a-zA-Z -]*\|^ImageOS=.*' | sort | tr '\n' ' '; ls -d /opt/* /imagegeneration 2>/dev/null | tr '\n' ' '
