@@ -44,7 +44,7 @@ Versions after 0.11.5 have a window: run `./tinydroid`, and it opens with the ho
 
 The window speaks X11 by itself and needs no toolkit. On a desktop with Wayland it runs through Xwayland, which nearly all of them have. Sound goes through ALSA, which PipeWire and PulseAudio answer as well. The button for files and the question before an app opens your browser need `zenity` or `kdialog`. Input methods for Chinese, Japanese and Korean do not work in it yet; they do in the page.
 
-On macOS, on a computer without a display, with 0.11.5 and older versions, or if you prefer it, the screen is a page that only this computer can open:
+On a computer without a display, with 0.11.5 and older versions, or if you prefer it, the screen is a page that only this computer can open:
 
     ./tinydroid --serve 8080                          # the screen is at http://localhost:8080
     ./tinydroid --serve 8080 --net                    # apps may use the network
@@ -55,6 +55,21 @@ On macOS, on a computer without a display, with 0.11.5 and older versions, or if
 Files that you drop on the page go to the Download folder of the device, APKs are installed. What you copy into `storage/data/app` is installed as well. `storage` is made next to the program, or at the top of the source tree if the program was started from `target`.
 
 With `--serve`, apps have no network unless you say `--net`.
+
+## macOS
+
+There is no package yet, [build the app](building.md#on-macos). It needs macOS 12 or newer.
+
+From a `.dmg` that somebody has made with `tools/dist-mac.sh`, drag Tinydroid to Applications. It is not signed with a certificate of Apple, so macOS refuses to open it the first time. If you trust where you have it from, allow it in System Settings > Privacy & Security > Open Anyway.
+
+Drag an `.apk`, `.xapk`, `.apks`, `.apkm` or `.apk+` into the window to install and open it, or choose it with Command-O. Other files go to the Download folder of the device. Escape, Command-[ or a click with the right button is Back, Command-1 is Home, Command-T rotates, and F10 shows the frames per second. Apps may use the network. Closing the window ends the device, after the app in front has saved.
+
+Apps, their data and the log are in `~/Library/Application Support/Tinydroid/storage`; "Show Storage in Finder" in the menu File opens it. Options go behind `--args`:
+
+    open target/Tinydroid.app --args --adb          # adb can connect
+    open target/Tinydroid.app --args --offline      # apps have no network
+
+The page in a browser works as on Linux, with `--serve 8080`.
 
 ## Browser
 
@@ -218,7 +233,7 @@ These limits are part of the source code as well. [CONTRIBUTING.md](../CONTRIBUT
 
 ## When something goes wrong
 
-The log is `storage\tinydroid.log` on Windows; on Linux it is printed. It can contain names of apps and addresses of web pages, so read it before you pass it on.
+The log is `storage\tinydroid.log` on Windows, and `tinydroid.log` in the storage folder of the Mac app; on Linux it is printed. It can contain names of apps and addresses of web pages, so read it before you pass it on.
 
 On Windows, `Check.cmd` (or `--check`) tries all parts of Tinydroid on this computer in about two minutes, with a data folder that is deleted afterwards. It needs `tinydroid-v<version>-check.zip` from [Releases](https://github.com/zhinea/tinydroid/releases), unpacked into the folder of the program. The result is in `storage\check.txt` and contains no personal data.
 
