@@ -1,0 +1,113 @@
+# Tries a change on GitHub's computers. This branch is for trying and goes away again.
+name: try
+on: { push: { branches: [try-real] } }
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    - run: A="sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=20"; $A update -q && $A install -yq clang lld openjdk-17-jdk-headless e2fsprogs zip > /dev/null; rustup target add x86_64-pc-windows-gnu && pip install --quiet --require-hashes -r tools/dev/zig.txt
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      id: android
+      with:
+        path: |
+          image
+          ~/tinydroid-tools
+        key: android-${{ hashFiles('tools/mkimage.py', 'tools/dev/sysroot.py', 'tools/dev/setup.sh', 'tools/dev/fdroid.sh', 'tools/start.used') }}
+    - if: steps.android.outputs.cache-hit != 'true'
+      run: bash tools/dev/setup.sh -y
+    - run: bash tools/dev/java.sh
+    - run: |
+        mkdir out; bash tools/dist-win.sh image $PWD/out/tinydroid.zip > dist.log 2>&1 || { tail -60 dist.log; exit 1; }
+        grep -A9 '^warning' dist.log || true; ls -la out target/own.zip
+    - uses: actions/upload-artifact@v7
+      with:
+        name: program
+        path: out/*.zip
+        retention-days: 1
+        compression-level: 0
+    - run: TINYDROID_OWN=$PWD/target/own.zip cargo zigbuild --release -p tinydroid --no-default-features --features github --target x86_64-pc-windows-gnu
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: for-the-check
+        path: target/x86_64-pc-windows-gnu/release/tinydroid.exe
+        retention-days: 1
+        if-no-files-found: error
+  windows:
+    needs:
+    - package
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+        - windows-2025
+        - windows-2022
+        - windows-11-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 28
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v0.11.6
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: program
+    - run: Get-ChildItem *.zip | Select-Object Name, Length; tar -xf tinydroid.zip; Get-ChildItem tinydroid-windows | Select-Object Name, Length; Get-ChildItem tinydroid-windows\tinydroid-v*.exe | Rename-Item -NewName tinydroid-v0.11.6.exe; tar -xf (Get-ChildItem *-check.zip).Name -C tinydroid-windows
+    - name: it does not start, and says why
+      run: |
+        cd tinydroid-windows
+        foreach ($a in @(@('--serve','0'), @('--data','--check','--serve','0'), @('--script','say in'))) { $p = Start-Process -PassThru -FilePath .\tinydroid-v0.11.6.exe -ArgumentList $a -RedirectStandardError e.txt -RedirectStandardOutput o.txt; $null = $p.Handle; if (!$p.WaitForExit(60000)) { $p.Kill(); 'IT RUNS' } else { "$a -> code $($p.ExitCode)" }; Get-Content e.txt, o.txt }
+        Get-ChildItem | Select-Object Name
+    - name: with a window
+      run: |
+        cd tinydroid-windows; $p = Start-Process -PassThru -FilePath .\tinydroid-v0.11.6.exe; $null = $p.Handle; Start-Sleep 6
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\..\window.png")
+        $p.Refresh(); "window: '$($p.MainWindowTitle)', has ended: $($p.HasExited)"; if (!$p.HasExited) { $null = $p.CloseMainWindow(); if (!$p.WaitForExit(5000)) { $p.Kill() } }; "code $($p.ExitCode)"
+    - uses: actions/upload-artifact@v7
+      with:
+        name: window-${{ matrix.os }}
+        path: window.png
+        retention-days: 1
+    - name: what people get does not start here
+      run: |
+        if ([version]$env:TAG.TrimStart('v') -le [version]'0.11.5') { 'This version does not know that yet.'; exit 0 }
+        foreach ($a in @('--serve', '0'), @('--check')) {
+          $p = Start-Process -PassThru -FilePath "tinydroid-windows\tinydroid-$env:TAG.exe" -ArgumentList $a; $null = $p.Handle
+          # (--check says why in a window, and waits until somebody closes it)
+          if (!$p.WaitForExit(20000)) { $p.Refresh(); $null = $p.CloseMainWindow() }
+          if (!$p.WaitForExit(20000)) { $p.Kill(); "It runs: $a"; exit 1 }
+          if ($p.ExitCode -ne 3) { "Code $($p.ExitCode): $a"; exit 1 }
+        }
+    - uses: actions/download-artifact@v8
+      with:
+        name: for-the-check
+        path: tinydroid-windows
+    - name: the check
+      run: |
+        $e = if (Test-Path tinydroid-windows\tinydroid.exe) { 'tinydroid.exe' } else { "tinydroid-$env:TAG.exe" }
+        $p = Start-Process -PassThru -FilePath "tinydroid-windows\$e" -ArgumentList '--check'; $null = $p.Handle
+        if (!$p.WaitForExit(900000)) { $p.Kill(); $p.WaitForExit(); 'It has not come to its end.' }
+        # (0.11.0 still calls its report pemeriksaan.txt)
+        Get-Content tinydroid-windows\storage\check.txt, tinydroid-windows\storage\pemeriksaan.txt -Encoding UTF8 -ErrorAction SilentlyContinue
+        exit $p.ExitCode
+  before:
+    runs-on: windows-11-arm
+    timeout-minutes: 25
+    env:
+      TAG: v0.11.5
+    steps:
+    - env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh release download v0.11.5 --repo $env:GITHUB_REPOSITORY -p "*.zip"; Get-ChildItem *.zip | Select-Object Name; tar -xf tinydroid-v0.11.5.zip; tar -xf (Get-ChildItem *-check.zip).Name -C tinydroid-windows
+    - name: the check
+      run: |
+        $e = if (Test-Path tinydroid-windows\tinydroid.exe) { 'tinydroid.exe' } else { "tinydroid-$env:TAG.exe" }
+        $p = Start-Process -PassThru -FilePath "tinydroid-windows\$e" -ArgumentList '--check'; $null = $p.Handle
+        if (!$p.WaitForExit(900000)) { $p.Kill(); $p.WaitForExit(); 'It has not come to its end.' }
+        # (0.11.0 still calls its report pemeriksaan.txt)
+        Get-Content tinydroid-windows\storage\check.txt, tinydroid-windows\storage\pemeriksaan.txt -Encoding UTF8 -ErrorAction SilentlyContinue
+        exit $p.ExitCode
