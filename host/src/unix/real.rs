@@ -25,8 +25,8 @@ pub fn guest() -> Option<String> {
 /// that real computers talk in the same way)
 #[cfg(target_arch = "aarch64")]
 pub fn guest() -> Option<String> {
-    let there = |bus: &&str| std::fs::read_dir(format!("/sys/bus/{bus}/devices")).into_iter().flatten().flatten().any(|d| std::fs::read_to_string(d.path().join("device")).map_or(true, |t| t.trim() != "0x0007"));
-    ["virtio", "vmbus", "xen"].iter().find(there).map(|b| format!("virtual parts, {b}"))
+    let there = |bus: &str| std::fs::read_dir(format!("/sys/bus/{bus}/devices")).into_iter().flatten().flatten().any(|d| std::fs::read_to_string(d.path().join("device")).map_or(true, |t| t.trim() != "0x0007"));
+    ["virtio", "vmbus", "xen"].into_iter().find(|b| there(b)).map(|b| format!("virtual parts, {b}"))
 }
 /// The parts on the bus
 pub fn parts() -> Vec<[u16; 4]> {

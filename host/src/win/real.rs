@@ -36,25 +36,10 @@ pub fn parts() -> Vec<[u16; 4]> {
             let (mut n, bus) = (0, wide("PCI"));
             if size(&mut n, bus.as_ptr(), 0x101) == 0 {
                 let mut b = vec![0u16; n as usize];
-                if list(bus.as_ptr(), b.as_mut_ptr(), n, 0x101) == 0 { v = b.split(|c| *c == 0).filter_map(|s| part(&String::from_utf16_lossy(s))).collect(); }
+                if list(bus.as_ptr(), b.as_mut_ptr(), n, 0x101) == 0 { v = b.split(|c| *c == 0).filter_map(|s| crate::real::part(&String::from_utf16_lossy(s))).collect(); }
             }
         }
         FreeLibrary(m);
     }
     v
-}
-/// As it calls them: PCI\VEN_8086&DEV_1904&SUBSYS_505317AA&REV_08\3&11583659&0&00
-fn part(s: &str) -> Option<[u16; 4]> {
-    let n = |k: &str, on: usize| { let i = s.find(k)? + k.len() + on; u16::from_str_radix(s.get(i..i + 4)?, 16).ok() };
-    Some([n("VEN_", 0)?, n("DEV_", 0)?, n("SUBSYS_", 4).unwrap_or(0), n("SUBSYS_", 0).unwrap_or(0)])
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn names_of_parts() {
-        assert_eq!(super::part("PCI\\VEN_8086&DEV_1904&SUBSYS_505317AA&REV_08\\3&11583659&0&00"), Some([0x8086, 0x1904, 0x17aa, 0x5053]));
-        assert_eq!(super::part("PCI\\VEN_15AD&DEV_0740"), Some([0x15ad, 0x0740, 0, 0]));
-        assert_eq!((super::part(""), super::part("PCI\\VEN_80")), (None, None));
-    }
 }

@@ -34,6 +34,12 @@ fn parts(l: &[[u16; 4]]) -> Option<String> {
     let odd = |m: u16| matches!(m, 0x1af4 | 0x1b36 | 0x15ad | 0x80ee | 0x1ab8);
     l.iter().find(|p| odd(p[0]) || odd(p[2])).map(|p| format!("virtual part, {:04x}:{:04x}", p[0], p[1]))
 }
+/// These numbers out of what Windows calls a part: PCI\VEN_8086&DEV_1904&SUBSYS_505317AA&REV_08\3&11583659&0&00
+#[cfg(any(windows, test))]
+pub fn part(s: &str) -> Option<[u16; 4]> {
+    let n = |k: &str, on: usize| { let i = s.find(k)? + k.len() + on; u16::from_str_radix(s.get(i..i + 4)?, 16).ok() };
+    Some([n("VEN_", 0)?, n("DEV_", 0)?, n("SUBSYS_", 4).unwrap_or(0), n("SUBSYS_", 0).unwrap_or(0)])
+}
 
 #[cfg(test)]
 mod tests {
@@ -89,5 +95,8 @@ mod tests {
             assert_eq!(parts(&[real[0], p]), Some(format!("virtual part, {what}")));
         }
         assert_eq!(parts(&[]), None);
+        assert_eq!(part("PCI\\VEN_8086&DEV_1904&SUBSYS_505317AA&REV_08\\3&11583659&0&00"), Some(real[0]));
+        assert_eq!(part("PCI\\VEN_15AD&DEV_0740").as_ref().map(|p| parts(&[*p]).is_some()), Some(true));
+        assert_eq!((part(""), part("PCI\\VEN_80")), (None, None));
     }
 }
