@@ -66,8 +66,8 @@ Drag an `.apk`, `.xapk`, `.apks`, `.apkm` or `.apk+` into the window to install 
 
 Apps, their data and the log are in `~/Library/Application Support/Tinydroid/storage`; "Show Storage in Finder" in the menu File opens it. Options go behind `--args`:
 
-    open target/Tinydroid.app --args --adb          # adb can connect
     open target/Tinydroid.app --args --offline      # apps have no network
+    open target/Tinydroid.app --args --no-adb       # adb cannot connect
 
 The page in a browser works as on Linux, with `--serve 8080`.
 
@@ -87,7 +87,7 @@ An app sees the other installed apps only if it declares `QUERY_ALL_PACKAGES` or
 
 ## Developing with adb
 
-Take `adb` from the Android SDK Platform-Tools. On Windows, Tinydroid listens on port 5555 (`--no-adb` turns that off). On Linux add `--adb`.
+Take `adb` from the Android SDK Platform-Tools. On Windows, Tinydroid listens on port 5555 (`--no-adb` turns that off). On Linux add `--adb`. The Mac app takes the first free port of 5555, 5557 and so on, so that an emulator can run beside it; `adb` finds it there by itself, as `emulator-5554` or with a higher number, and `adb connect` is not needed.
 
     adb connect localhost:5555
     adb install -r app-debug.apk
